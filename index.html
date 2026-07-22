@@ -1,36 +1,36 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <title>Samsung Product Stock Checker (Proxy)</title>
-  <link
-          href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
-          rel="stylesheet"
-  >
-  <style>
-    body { padding: 2rem; }
-    .table td, .table th { vertical-align: middle; }
-    #error-banner {
-      display: none !important;
-      position: fixed !important;
-      top: 0 !important;
-      left: 0 !important;
-      right: 0 !important;
-      z-index: 1050 !important;
-      border-radius: 0 !important;
-      margin: 0 !important;
-      padding: 1rem !important;
-      visibility: hidden !important;
-    }
-    #error-banner.show {
-      display: flex !important;
-      visibility: visible !important;
-    }
-  </style>
+    <meta charset="UTF-8">
+    <title>Samsung Product Stock Checker (Proxy)</title>
+    <link
+            href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+            rel="stylesheet"
+    >
+    <style>
+        body { padding: 2rem; }
+        .table td, .table th { vertical-align: middle; }
+        #error-banner {
+            display: none !important;
+            position: fixed !important;
+            top: 0 !important;
+            left: 0 !important;
+            right: 0 !important;
+            z-index: 1050 !important;
+            border-radius: 0 !important;
+            margin: 0 !important;
+            padding: 1rem !important;
+            visibility: hidden !important;
+        }
+        #error-banner.show {
+            display: flex !important;
+            visibility: visible !important;
+        }
+    </style>
 </head>
 <body>
 <div class="container">
-  <div id="refresh-info" style="
+    <div id="refresh-info" style="
   position: fixed;
   top: 1rem;
   right: 1rem;
@@ -42,120 +42,143 @@
   box-shadow: 0 0 5px rgba(0,0,0,0.1);
   z-index: 1000;
 ">Update interval: 10 min <br>Last update: <span id="last-refresh"></span><br>
-    Next update: <span id="next-refresh"></span>
-  </div>
+        Next update: <span id="next-refresh"></span>
+    </div>
 
-  <div id="error-banner" class="alert alert-danger d-flex align-items-start justify-content-between" role="alert" style="display: none !important; visibility: hidden !important;">
-    <div id="error-message"></div>
-    <button type="button" class="btn-close" aria-label="Close" id="errorCloseBtn"></button>
-  </div>
+    <div id="error-banner" class="alert alert-danger d-flex align-items-start justify-content-between" role="alert" style="display: none !important; visibility: hidden !important;">
+        <div id="error-message"></div>
+        <button type="button" class="btn-close" aria-label="Close" id="errorCloseBtn"></button>
+    </div>
 
-  <h2 class="mb-4">Samsung Product Stock Status - NL</h2>
-  <table class="table table-bordered table-hover">
-    <thead class="table-dark">
-    <tr>
-      <th>Product Code</th>
-      <th>Product Name</th>
-      <th>Stock Status</th>
-      <th>Stock Level</th>
-      <th>Current Price</th>
-      <th>Initially Briefed Price</th>
-      <th>Shipping ETA</th>
-      <th>BackOrder ETA</th>
-    </tr>
-    </thead>
-    <tbody id="productTableBody"></tbody>
-  </table>
-  <h2 class="mb-4">Samsung Product Stock Status - BE</h2>
-  <table class="table table-bordered table-hover">
-    <thead class="table-dark">
-    <tr>
-      <th>Product Code</th>
-      <th>Product Name</th>
-      <th>Stock Status</th>
-      <th>Stock Level</th>
-      <th>Current Price</th>
-      <th>Initially Briefed Price</th>
-      <th>Shipping ETA</th>
-      <th>BackOrder ETA</th>
-    </tr>
-    </thead>
-    <tbody id="productTableBodyBe"></tbody>
-  </table>
+    <h2 class="mb-4">Samsung Product Stock Status - NL</h2>
+    <table class="table table-bordered table-hover">
+        <thead class="table-dark">
+        <tr>
+            <th>Product Code</th>
+            <th>Product Name</th>
+            <th>Stock Status</th>
+            <th>Stock Level</th>
+            <th>Current Price</th>
+            <th>Initially Briefed Price</th>
+            <th>Shipping ETA</th>
+            <th>BackOrder ETA</th>
+            <th>Added Services</th>
+        </tr>
+        </thead>
+        <tbody id="productTableBody"></tbody>
+    </table>
+    <h2 class="mb-4">Samsung Product Stock Status - BE</h2>
+    <table class="table table-bordered table-hover">
+        <thead class="table-dark">
+        <tr>
+            <th>Product Code</th>
+            <th>Product Name</th>
+            <th>Stock Status</th>
+            <th>Stock Level</th>
+            <th>Current Price</th>
+            <th>Initially Briefed Price</th>
+            <th>Shipping ETA</th>
+            <th>BackOrder ETA</th>
+            <th>Added Services</th>
+        </tr>
+        </thead>
+        <tbody id="productTableBodyBe"></tbody>
+    </table>
 
 
 </div>
 
 <script>
-  // Backend base URL (configurable)
-  const PROXY_BASE_URL = "https://samsung-proxy.onrender.com";
-  // const PROXY_BASE_URL = "http://localhost:3000";
+    // Backend base URL (configurable)
+    const PROXY_BASE_URL = "https://samsung-proxy.onrender.com";
+    // const PROXY_BASE_URL = "http://localhost:3000";
 
-  const REFRESH_INTERVAL_MINUTES = 10;
-  const REFRESH_INTERVAL_MS = REFRESH_INTERVAL_MINUTES * 60 * 1000;
+    const REFRESH_INTERVAL_MINUTES = 10;
+    const REFRESH_INTERVAL_MS = REFRESH_INTERVAL_MINUTES * 60 * 1000;
 
-  const lastRefreshEl = document.getElementById('last-refresh');
-  const nextRefreshEl = document.getElementById('next-refresh');
-  const errorBanner = document.getElementById('error-banner');
-  const errorMessageEl = document.getElementById('error-message');
-  const errorCloseBtn = document.getElementById('errorCloseBtn');
+    const lastRefreshEl = document.getElementById('last-refresh');
+    const nextRefreshEl = document.getElementById('next-refresh');
+    const errorBanner = document.getElementById('error-banner');
+    const errorMessageEl = document.getElementById('error-message');
+    const errorCloseBtn = document.getElementById('errorCloseBtn');
 
-  function formatTime(date) {
-    return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-  }
-
-  // Tracks when the last successful fetch completed so the countdown is accurate
-  let cycleStart = new Date();
-
-  function tickCountdown() {
-    const now = new Date();
-    const remainingMs = REFRESH_INTERVAL_MS - (now - cycleStart);
-    if (remainingMs <= 0) {
-      nextRefreshEl.textContent = '0 min 00 sec';
-      return;
-    }
-    const minutes = Math.floor(remainingMs / 60000);
-    const seconds = Math.floor((remainingMs % 60000) / 1000);
-    nextRefreshEl.textContent = `${minutes} min ${seconds.toString().padStart(2, '0')} sec`;
-  }
-
-  // Update countdown every second
-  setInterval(tickCountdown, 1000);
-
-  // productInfoMap is provided by the single /products-status response
-  let productInfoMap = {};
-
-  // Tracks the ETag from the last successful response for conditional requests
-  let lastETag = null;
-
-  // Helper to render a single product row into a given tbody element
-  function renderProductRow(tbody, product) {
-    const row = document.createElement('tr');
-
-    const productInfo = productInfoMap[product.code] || {};
-    const expectedPrice = productInfo.expectedPrice;
-    const actualPrice = product.f_price;
-    const backOrderRaw = product.backOrderMessage ?? product.buyBackPrice ?? null;
-    const backOrderMessage = (backOrderRaw && typeof backOrderRaw === 'object')
-      ? (backOrderRaw.value ?? '')
-      : (backOrderRaw ?? '');
-
-    let rowClass = 'table-danger';
-    const status = product.stockLevelStatus;
-
-    if (status === 'outOfStock') {
-      rowClass = 'table-danger';
-    } else if (actualPrice !== undefined && expectedPrice !== undefined && actualPrice !== expectedPrice) {
-      rowClass = 'table-warning';
-    } else if (status === 'inStock' || status === 'preOrder') {
-      rowClass = 'table-success';
+    function formatTime(date) {
+        return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     }
 
-    row.classList.add(rowClass);
+    // Tracks when the last successful fetch completed so the countdown is accurate
+    let cycleStart = new Date();
 
-    const productName = product.displayName || productInfo.name || '(Unknown)';
+    function tickCountdown() {
+        const now = new Date();
+        const remainingMs = REFRESH_INTERVAL_MS - (now - cycleStart);
+        if (remainingMs <= 0) {
+            nextRefreshEl.textContent = '0 min 00 sec';
+            return;
+        }
+        const minutes = Math.floor(remainingMs / 60000);
+        const seconds = Math.floor((remainingMs % 60000) / 1000);
+        nextRefreshEl.textContent = `${minutes} min ${seconds.toString().padStart(2, '0')} sec`;
+    }
 
-    row.innerHTML = `
+    // Update countdown every second
+    setInterval(tickCountdown, 1000);
+
+    // productInfoMap is provided by the single /products-status response
+    let productInfoMap = {};
+
+    // Tracks the ETag from the last successful response for conditional requests
+    let lastETag = null;
+
+    function escapeHtml(value) {
+        return String(value)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    function renderAddedServices(addedServices) {
+        const services = Array.isArray(addedServices)
+            ? addedServices.filter(service => typeof service === 'string' && service.trim()).map(service => service.trim().toUpperCase())
+            : [];
+
+        if (services.length === 0) {
+            return '';
+        }
+
+        return `<ul class="list-unstyled mb-0 ps-3">${services.map(service => `<li>${escapeHtml(service)}</li>`).join('')}</ul>`;
+    }
+
+    // Helper to render a single product row into a given tbody element
+    function renderProductRow(tbody, product) {
+        const row = document.createElement('tr');
+
+        const productInfo = productInfoMap[product.code] || {};
+        const expectedPrice = productInfo.expectedPrice;
+        const actualPrice = product.f_price;
+        const backOrderRaw = product.backOrderMessage ?? product.buyBackPrice ?? null;
+        const backOrderMessage = (backOrderRaw && typeof backOrderRaw === 'object')
+            ? (backOrderRaw.value ?? '')
+            : (backOrderRaw ?? '');
+
+        let rowClass = 'table-danger';
+        const status = product.stockLevelStatus;
+
+        if (status === 'outOfStock') {
+            rowClass = 'table-danger';
+        } else if (actualPrice !== undefined && expectedPrice !== undefined && actualPrice !== expectedPrice) {
+            rowClass = 'table-warning';
+        } else if (status === 'inStock' || status === 'preOrder') {
+            rowClass = 'table-success';
+        }
+
+        row.classList.add(rowClass);
+
+        const productName = product.displayName || productInfo.name || '(Unknown)';
+
+        row.innerHTML = `
       <td>${product.code}</td>
       <td>${productName}</td>
       <td>${product.stockLevelStatus || 'n/a'}</td>
@@ -164,85 +187,86 @@
       <td>€ ${expectedPrice ?? 'n/a'}</td>
       <td>${product.shippingETA ?? ''}</td>
       <td>${backOrderMessage}</td>
+      <td>${renderAddedServices(product.addedServices)}</td>
     `;
 
-    tbody.appendChild(row);
-  }
-
-  function renderRegion(tbodyId, regionData) {
-    const tbody = document.getElementById(tbodyId);
-    tbody.innerHTML = '';
-    if (!regionData || !regionData.ok) {
-      showError(regionData?.error || `Failed to load region data`);
-      return;
+        tbody.appendChild(row);
     }
-    if (!Array.isArray(regionData.products)) {
-      showError('Unexpected response shape from proxy');
-      return;
+
+    function renderRegion(tbodyId, regionData) {
+        const tbody = document.getElementById(tbodyId);
+        tbody.innerHTML = '';
+        if (!regionData || !regionData.ok) {
+            showError(regionData?.error || `Failed to load region data`);
+            return;
+        }
+        if (!Array.isArray(regionData.products)) {
+            showError('Unexpected response shape from proxy');
+            return;
+        }
+        regionData.products.forEach(product => renderProductRow(tbody, product));
     }
-    regionData.products.forEach(product => renderProductRow(tbody, product));
-  }
 
-  function showError(message) {
-    errorMessageEl.textContent = message;
-    errorBanner.classList.add('show');
-  }
-
-  errorCloseBtn.addEventListener('click', () => {
-    errorBanner.classList.remove('show');
-  });
-
-  // Fetches the latest data and re-renders the tables.
-  // Skips re-rendering if the server returns 304 (data unchanged).
-  async function updateDashboard() {
-    try {
-      const headers = {};
-      if (lastETag) {
-        headers['If-None-Match'] = lastETag;
-      }
-
-      const resp = await fetch(`${PROXY_BASE_URL}/products-status?regions=nl,be`, { headers });
-
-      // Reset the cycle clock and update "Last refresh" on every completed fetch
-      cycleStart = new Date();
-      lastRefreshEl.textContent = formatTime(cycleStart);
-
-      if (resp.status === 304) {
-        console.log('Data unchanged (304) — skipping re-render');
-        return;
-      }
-
-      const contentType = resp.headers.get('content-type') || '';
-      const isJson = contentType.includes('application/json');
-      const data = isJson ? await resp.json() : null;
-
-      if (!resp.ok) {
-        const msg = data?.error || `Error: ${resp.status}`;
-        showError(msg);
-        console.error('products-status error', resp.status, data);
-        return;
-      }
-
-      // Store ETag for the next conditional request
-      const etag = resp.headers.get('etag');
-      if (etag) lastETag = etag;
-
-      productInfoMap = data.productInfoMap || {};
-      console.log(`Loaded ${Object.keys(productInfoMap).length} products from inventory`);
-
-      renderRegion('productTableBody', data.regions?.nl);
-      renderRegion('productTableBodyBe', data.regions?.be);
-    } catch (err) {
-      showError('Failed to fetch product data');
-      console.error('Fetch error', err);
+    function showError(message) {
+        errorMessageEl.textContent = message;
+        errorBanner.classList.add('show');
     }
-  }
 
-  // Initial load
-  updateDashboard();
+    errorCloseBtn.addEventListener('click', () => {
+        errorBanner.classList.remove('show');
+    });
 
-  // Periodic refresh without full page reload
-  setInterval(updateDashboard, REFRESH_INTERVAL_MS);
+    // Fetches the latest data and re-renders the tables.
+    // Skips re-rendering if the server returns 304 (data unchanged).
+    async function updateDashboard() {
+        try {
+            const headers = {};
+            if (lastETag) {
+                headers['If-None-Match'] = lastETag;
+            }
+
+            const resp = await fetch(`${PROXY_BASE_URL}/products-status?regions=nl,be`, { headers });
+
+            // Reset the cycle clock and update "Last refresh" on every completed fetch
+            cycleStart = new Date();
+            lastRefreshEl.textContent = formatTime(cycleStart);
+
+            if (resp.status === 304) {
+                console.log('Data unchanged (304) — skipping re-render');
+                return;
+            }
+
+            const contentType = resp.headers.get('content-type') || '';
+            const isJson = contentType.includes('application/json');
+            const data = isJson ? await resp.json() : null;
+
+            if (!resp.ok) {
+                const msg = data?.error || `Error: ${resp.status}`;
+                showError(msg);
+                console.error('products-status error', resp.status, data);
+                return;
+            }
+
+            // Store ETag for the next conditional request
+            const etag = resp.headers.get('etag');
+            if (etag) lastETag = etag;
+
+            productInfoMap = data.productInfoMap || {};
+            console.log(`Loaded ${Object.keys(productInfoMap).length} products from inventory`);
+
+            renderRegion('productTableBody', data.regions?.nl);
+            renderRegion('productTableBodyBe', data.regions?.be);
+        } catch (err) {
+            showError('Failed to fetch product data');
+            console.error('Fetch error', err);
+        }
+    }
+
+    // Initial load
+    updateDashboard();
+
+    // Periodic refresh without full page reload
+    setInterval(updateDashboard, REFRESH_INTERVAL_MS);
 
 </script>
 </body>
